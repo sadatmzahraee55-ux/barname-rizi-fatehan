@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#09152d">
+<title>برنامه مطالعاتی و امتحانی من</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800;900&display=swap');
+:root{--gold:#f2ce68;--gold2:#bd922e;--navy:#0b1833;--panel:#122448;--text:#f7f5ee;--muted:#c5cee0;--red:#7f2025}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:radial-gradient(circle at top,#1b3765,#070d1c 68%,#02040a);font-family:Vazirmatn,sans-serif;color:var(--text)}
+main{max-width:1050px;margin:auto}
+header,.tomorrow,.today,.phase,.bottom-card{background:linear-gradient(145deg,rgba(18,36,72,.97),rgba(7,16,36,.98));border:1px solid rgba(242,206,104,.65);border-radius:18px;box-shadow:0 10px 28px #0005}
+header{text-align:center;padding:24px 16px;margin-bottom:16px}
+h1{margin:0;color:var(--gold);font-size:clamp(23px,4vw,36px);font-weight:900}
+header p{margin:8px 0;color:var(--muted)}
+.pill{display:inline-block;background:linear-gradient(90deg,var(--gold2),var(--gold));color:#16120a;border-radius:30px;padding:6px 14px;font-weight:800;font-size:13px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.tomorrow,.today{padding:18px}
+.tomorrow{border-width:2px}
+.section-title{color:var(--gold);font-size:19px;font-weight:900;margin:0 0 10px}
+.tomorrow-date{color:var(--gold);font-weight:800;margin-bottom:8px}
+.task{line-height:1.9;white-space:pre-line}
+.small{font-size:12px;color:var(--muted);margin-top:8px}
+.progress-wrap{height:10px;background:#071126;border-radius:20px;overflow:hidden;margin:10px 0 5px}
+.progress{height:100%;width:0;background:linear-gradient(90deg,#a77b20,var(--gold));transition:width .2s}
+.phase{margin:14px 0;overflow:hidden}
+.phase h2{margin:0;padding:11px 14px;background:linear-gradient(90deg,#65191f,#a66f17);font-size:16px}
+table{width:100%;border-collapse:collapse}
+th{background:#d7b34f;color:#15110a;padding:10px 7px}
+td{padding:10px 8px;text-align:center;border-top:1px solid #d5b75b44;background:#0d1b38}
+tr:nth-child(even) td{background:#122448}
+tr.exam td{background:#3a3018;color:#ffe08a;font-weight:800}
+td.subject{text-align:right;line-height:1.7}
+input[type=checkbox]{width:19px;height:19px;accent-color:#e5bd52;cursor:pointer;vertical-align:middle}
+tr.done td.subject{text-decoration:line-through;opacity:.62}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+button{border:1px solid var(--gold);border-radius:12px;padding:10px 15px;font-family:inherit;font-weight:800;cursor:pointer;background:#d7b34f;color:#17120a}
+button.secondary{background:#14284d;color:var(--text)}
+.bottom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.bottom-card{padding:14px}
+.bottom-card h3{margin:0 0 8px;color:var(--gold);font-size:15px}
+.bottom-card ul{margin:0;padding-right:18px;line-height:1.9;font-size:13px}
+footer{text-align:center;color:var(--gold);padding:20px 8px;font-weight:800}
+.empty{color:var(--muted);line-height:1.9}
+@media(max-width:700px){body{padding:10px}.feature-grid,.bottom-grid{grid-template-columns:1fr}table{font-size:12px}th,td{padding:7px 4px}.phase h2{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>👑 برنامه مطالعاتی و امتحانی من 👑</h1>
+  <p>از جمعه ۲۷ آذر تا چهارشنبه ۲۳ دی ۱۴۰۵ | پایه نهم</p>
+  <span class="pill">هر روز تیک بزن؛ برنامه فردا خودکار نمایش داده می‌شود</span>
+</header>
+
+<section class="feature-grid">
+  <article class="tomorrow">
+    <h2 class="section-title">📅 برنامه فردا</h2>
+    <div id="tomorrowDate" class="tomorrow-date">در حال بررسی تاریخ...</div>
+    <div id="tomorrowTask" class="task"></div>
+    <div id="tomorrowNote" class="small"></div>
+  </article>
+  <article class="today">
+    <h2 class="section-title">📍 برنامه امروز</h2>
+    <div id="todayDate" class="tomorrow-date"></div>
+    <div id="todayTask" class="task"></div>
+    <div class="small">پیشرفت کل برنامه</div>
+    <div class="progress-wrap"><div id="progress" class="progress"></div></div>
+    <div id="progressText" class="small">۰ از ۲۷ روز انجام شده</div>
+  </article>
+</section>
+
+<div class="actions">
+  <button onclick="window.print()">🖨️ چاپ برنامه</button>
+  <button class="secondary" onclick="resetChecks()">↺ پاک کردن همه تیک‌ها</button>
+</div>
+
+<div id="schedule"></div>
+
+<section class="bottom-grid">
+  <article class="bottom-card"><h3>📌 بودجه‌بندی نهایی</h3><ul>
+    <li>علوم: فصل‌های ۱ تا ۴ + زیست ۶، ۱۱، ۱۲</li>
+    <li>مطالعات: درس ۱ تا ۱۲</li><li>پیام: ۱ تا ۵ | فارسی: ۱ تا ۹</li>
+    <li>عربی: ۱ تا ۶</li><li>حساب: ۱، ۲، ۴ | هندسه: ۳ و نصفه ۶</li>
+    <li>دفاعی: تا صفحه ۴۳ | زبان: ۱ تا ۳</li>
+  </ul></article>
+  <article class="bottom-card"><h3>💡 نکات مهم</h3><ul>
+    <li>هیچ مبحثی را به شب امتحان موکول نکن.</li><li>روزهای ۳ تا ۵ دی فقط مرور و تست علوم.</li>
+    <li>بعد از هر مطالعه چند سؤال حل کن.</li><li>مطالب سخت را دوباره مرور کن.</li>
+  </ul></article>
+  <article class="bottom-card"><h3>🎯 اهداف من</h3><ul>
+    <li>جمع‌بندی کامل علوم تا ۲ دی</li><li>موفقیت در تمام امتحانات</li>
+    <li>تقویت درس‌های پایه و ریاضی</li><li>رسیدن به بهترین نتیجه</li>
+  </ul></article>
+</section>
+<footer>با توکل به خدا، به سمت موفقیت... 💪⭐</footer>
+</main>
+<script>
+const days = [
+["2026-12-18","جمعه","۲۷ آذر","علوم: فصل ۱ + زیست: فصل ۶ (بخش اول)"],
+["2026-12-19","شنبه","۲۸ آذر","علوم: فصل ۲ + زیست: فصل ۶ (تکمیل و تست)"],
+["2026-12-20","یکشنبه","۲۹ آذر","علوم: فصل ۳ + زیست: فصل ۱۱ (بخش اول)"],
+["2026-12-21","دوشنبه","۳۰ آذر","علوم: فصل ۴ + زیست: فصل ۱۱ (تکمیل و تست)"],
+["2026-12-22","سه‌شنبه","۱ دی","زیست: فصل ۱۲ (کامل) + تست"],
+["2026-12-23","چهارشنبه","۲ دی","جمع‌بندی نهایی علوم (۱ تا ۴) + زیست (۶، ۱۱، ۱۲) + نمونه سؤال"],
+["2026-12-24","پنجشنبه","۳ دی","مرور علوم فصل ۱ و ۲ + حل تست"],
+["2026-12-25","جمعه","۴ دی","مرور علوم فصل ۳ و ۴ + حل تست"],
+["2026-12-26","شنبه","۵ دی","مرور زیست (۶، ۱۱، ۱۲) + نمونه سؤال کامل امتحانی"],
+["2026-12-27","یکشنبه","۶ دی","امتحان علوم تجربی | بعدازظهر: استراحت + مطالعات درس ۱ و ۲","exam"],
+["2026-12-28","دوشنبه","۷ دی","مطالعات: درس ۳ تا ۹ (فشرده و نکات کلیدی)"],
+["2026-12-29","سه‌شنبه","۸ دی","امتحان مطالعات (مرور ۱۰ تا ۱۲) | بعدازظهر: پیام درس ۱ و ۲","exam"],
+["2026-12-30","چهارشنبه","۹ دی","پیام آسمانی: درس ۳ تا ۵ + مرور کل (۱ تا ۵) + نمونه سؤال"],
+["2026-12-31","پنجشنبه","۱۰ دی","امتحان پیام آسمانی | بعدازظهر: فارسی درس ۱ و ۲","exam"],
+["2027-01-01","جمعه","۱۱ دی","فارسی: درس ۳ تا ۶ (معنی، آرایه، دستور)"],
+["2027-01-02","شنبه","۱۲ دی","امتحان فارسی (مرور ۷ تا ۹) | بعدازظهر: عربی درس ۱ و ۲","exam"],
+["2027-01-03","یکشنبه","۱۳ دی","عربی: درس ۳ تا ۶ (قواعد و ترجمه) + نمونه سؤال"],
+["2027-01-04","دوشنبه","۱۴ دی","امتحان عربی | بعدازظهر: مرور املا و نگارش","exam"],
+["2027-01-05","سه‌شنبه","۱۵ دی","امتحان املا و نگارش | بعدازظهر: استراحت + ریاضی (حساب ۱)","exam"],
+["2027-01-06","چهارشنبه","۱۶ دی","ریاضی: حساب درس ۲ و ۴"],
+["2027-01-07","پنجشنبه","۱۷ دی","ریاضی: هندسه درس ۳ + نصفه درس ۶"],
+["2027-01-08","جمعه","۱۸ دی","جمع‌بندی کل ریاضی + نمونه سؤال"],
+["2027-01-09","شنبه","۱۹ دی","امتحان ریاضیات | بعدازظهر: دفاعی تا صفحه ۴۳","exam"],
+["2027-01-10","یکشنبه","۲۰ دی","امتحان دفاعی (مرور صبح) | بعدازظهر: مرور قرآن","exam"],
+["2027-01-11","دوشنبه","۲۱ دی","امتحان قرآن | بعدازظهر: زبان درس ۱","exam"],
+["2027-01-12","سه‌شنبه","۲۲ دی","زبان انگلیسی: درس ۲ و ۳ (لغات، گرامر، ترجمه) + نمونه سؤال"],
+["2027-01-13","چهارشنبه","۲۳ دی","امتحان زبان انگلیسی — پایان امتحانات 🎉","exam"]
+];
+const phases = [
+["🔥 فاز اول: جمع‌بندی کامل علوم تا ۲ دی",0,5],
+["⭐ فاز دوم: تثبیت علوم و آماده‌سازی امتحان ۶ دی",6,9],
+["📚 فاز سوم: امتحانات میان‌ترم (۸ تا ۱۵ دی)",10,18],
+["🏆 فاز چهارم: ریاضی و امتحانات پایانی (۱۶ تا ۲۳ دی)",19,26]
+];
+const key="study-plan-1405-checks";
+let checks={}; try{checks=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+const faDate = d => new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long'}).format(d);
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function updateProgress(){
+  const count=days.filter((_,i)=>checks[i]).length;
+  document.getElementById('progress').style.width=(count/days.length*100)+'%';
+  document.getElementById('progressText').textContent=`${count} از ${days.length} روز انجام شده`;
+}
+function render(){
+  const root=document.getElementById('schedule'); root.innerHTML='';
+  phases.forEach(([name,start,end])=>{
+    const section=document.createElement('section');section.className='phase';
+    const h=document.createElement('h2');h.textContent=name;section.appendChild(h);
+    const table=document.createElement('table');
+    table.innerHTML='<thead><tr><th>تیک</th><th>برنامه مطالعه / امتحان</th><th>روز</th><th>تاریخ</th></tr></thead>';
+    const body=document.createElement('tbody');
+    for(let i=start;i<=end;i++){
+      const d=days[i],tr=document.createElement('tr');if(d[4]==='exam')tr.className='exam';if(checks[i])tr.classList.add('done');
+      const td0=document.createElement('td'),cb=document.createElement('input');cb.type='checkbox';cb.checked=!!checks[i];cb.setAttribute('aria-label','انجام شد: '+d[3]);
+      cb.addEventListener('change',()=>{checks[i]=cb.checked;localStorage.setItem(key,JSON.stringify(checks));tr.classList.toggle('done',cb.checked);updateProgress()});td0.appendChild(cb);
+      const td1=document.createElement('td');td1.className='subject';td1.textContent=d[3];
+      const td2=document.createElement('td');td2.textContent=d[1];
+      const td3=document.createElement('td');td3.textContent=d[2];
+      [td0,td1,td2,td3].forEach(td=>tr.appendChild(td));body.appendChild(tr);
+    }
+    table.appendChild(body);section.appendChild(table);root.appendChild(section);
+  });
+  updateProgress();
+}
+function showDay(target, dateId, taskId, noteId){
+  const dateEl=document.getElementById(dateId),taskEl=document.getElementById(taskId),noteEl=document.getElementById(noteId);
+  const found=days.find(d=>d[0]===iso(target));
+  dateEl.textContent=faDate(target);
+  if(found){dateEl.textContent += ` | ${found[1]}، ${found[2]}`;taskEl.textContent=found[3];noteEl.textContent=found[4]==='exam'?'روز امتحان است؛ طبق برنامه، بخش بعدازظهر را هم فراموش نکن.':'وقتی مطالعه تمام شد، تیک همان روز را در جدول بزن.';}
+  else{taskEl.textContent='برای این تاریخ برنامه‌ای در جدول ثبت نشده است.';noteEl.textContent='';}
+}
+function resetChecks(){if(confirm('همه تیک‌های ثبت‌شده پاک شوند؟')){checks={};localStorage.removeItem(key);render();}}
+// ابتدا جدول را نمایش بده تا حتی اگر قابلیت تاریخ مرورگر مشکل داشت، برنامه خالی نماند.
+render();
+function safeFaDate(d){
+  try { return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{day:'numeric',month:'long'}).format(d); }
+  catch(e) { return d.toLocaleDateString('fa-IR'); }
+}
+function showDaySafe(target, dateId, taskId, noteId){
+  const dateEl=document.getElementById(dateId),taskEl=document.getElementById(taskId),noteEl=document.getElementById(noteId);
+  const found=days.find(d=>d[0]===iso(target));
+  dateEl.textContent=safeFaDate(target);
+  if(found){
+    dateEl.textContent += ` | ${found[1]}، ${found[2]}`;
+    taskEl.textContent=found[3];
+    noteEl.textContent=found[4]==='exam'?'روز امتحان است؛ بخش بعدازظهر را هم طبق برنامه انجام بده.':'پس از مطالعه، تیک همان روز را در جدول بزن.';
+  } else {
+    taskEl.textContent='برای این تاریخ برنامه‌ای در جدول ثبت نشده است.';
+    noteEl.textContent='';
+  }
+}
+try {
+  const now=new Date(); now.setHours(0,0,0,0);
+  const tomorrow=new Date(now); tomorrow.setDate(tomorrow.getDate()+1);
+  showDaySafe(now,'todayDate','todayTask','todayNote');
+  showDaySafe(tomorrow,'tomorrowDate','tomorrowTask','tomorrowNote');
+} catch(err) {
+  document.getElementById('todayTask').textContent='جدول برنامه در پایین صفحه در دسترس است.';
+  document.getElementById('tomorrowTask').textContent='برای دیدن برنامه فردا، تاریخ دستگاه را بررسی کن.';
+}
+</script>
+</body>
+</html>
